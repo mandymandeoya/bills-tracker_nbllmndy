@@ -18,17 +18,17 @@
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#fbf3ec;--card:#fff;--tx:#3f1a2d;--mu:#8d6a7e;--bd:#ecdccb;--ac:#ec5a96;--acx:#fff;--ok:#2f9e5b;--bad:#d0346f;--warn:#b7791f;--th:#f4e9dc;--page:#fbf3ec;--cardg:#fff;--btn:linear-gradient(135deg,#ff9ec4,#ec5a96 55%,#c8449a);--btnx:#fff;--tile:#f4e9dc;--ban:linear-gradient(135deg,#ff9ec4,#ec5a96 55%,#c8449a);--banx:#fff}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1c1017;--card:#271923;--tx:#fff4f9;--mu:#b88aa3;--bd:#4a3b37;--ac:#ff7ab8;--acx:#1c1017;--ok:#69db7c;--bad:#ff8fb3;--warn:#ffd57a;--th:#3f312e;--page:#1c1017;--cardg:#271923;--btn:linear-gradient(135deg,#b84a86,#8a2f75 55%,#642676);--btnx:#fff;--tile:#3f312e;--ban:linear-gradient(135deg,#a8407a,#8a2f75 55%,#642676);--banx:#fff}}
-:root[data-theme="dark"]{color-scheme:dark;--bg:#1c1017;--card:#271923;--tx:#fff4f9;--mu:#b88aa3;--bd:#4a3b37;--ac:#ff7ab8;--acx:#1c1017;--ok:#69db7c;--bad:#ff8fb3;--warn:#ffd57a;--th:#3f312e;--page:#1c1017;--cardg:#271923;--btn:linear-gradient(135deg,#b84a86,#8a2f75 55%,#642676);--btnx:#fff;--tile:#3f312e;--ban:linear-gradient(135deg,#a8407a,#8a2f75 55%,#642676);--banx:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1c1017;--card:#271923;--tx:#fff4f9;--mu:#b88aa3;--bd:#46303f;--ac:#ff7ab8;--acx:#1c1017;--ok:#69db7c;--bad:#ff8fb3;--warn:#ffd57a;--th:#3b2535;--page:#1c1017;--cardg:#271923;--btn:linear-gradient(135deg,#b84a86,#8a2f75 55%,#642676);--btnx:#fff;--tile:#3b2535;--ban:linear-gradient(135deg,#a8407a,#8a2f75 55%,#642676);--banx:#fff}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1c1017;--card:#271923;--tx:#fff4f9;--mu:#b88aa3;--bd:#46303f;--ac:#ff7ab8;--acx:#1c1017;--ok:#69db7c;--bad:#ff8fb3;--warn:#ffd57a;--th:#3b2535;--page:#1c1017;--cardg:#271923;--btn:linear-gradient(135deg,#b84a86,#8a2f75 55%,#642676);--btnx:#fff;--tile:#3b2535;--ban:linear-gradient(135deg,#a8407a,#8a2f75 55%,#642676);--banx:#fff}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);background-attachment:fixed;background-color:var(--bg);color:var(--tx);font:14px/1.45 Poppins,Arial,sans-serif}
+body{margin:0;background:var(--page);background-attachment:fixed;background-color:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 main{max-width:1000px;margin:0 auto;padding:16px}
 h1{font-size:20px;margin:0;padding:16px 16px 4px;color:var(--banx)}
 h2{font-size:15px;margin:0 0 8px}
 #loginBtn{float:right;margin:3px 10px 0 0;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.7)}
 .viewer [data-ap],.viewer [data-ed],.viewer [data-del],.viewer [data-bi],.viewer [data-ri],.viewer [data-dp],.viewer #famSave,.viewer #formCard{display:none!important}
 #theme{font-size:24px;line-height:1;padding:2px 4px;float:right;background:none;border:0;box-shadow:none;color:inherit;font-weight:400}
-h1,h2,th,b,.tag,button,label{font-family:Poppins,Arial,sans-serif}
+h1,#secTitle,.mt,.sum .hero b{font-family:Poppins,Arial,sans-serif}
 .sub{margin:0;font-size:12px;padding:0 16px 14px;color:rgba(255,255,255,.92)}
 .hd{background:var(--ban);border-radius:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(230,73,128,.25)}
 .card{background:var(--cardg);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px;box-shadow:0 2px 10px rgba(200,68,154,.10)}
@@ -49,6 +49,8 @@ table{border-collapse:collapse;width:100%;min-width:560px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top;font-size:12px}
 th{background:var(--th);font-size:13px;font-weight:700;line-height:1.3;white-space:nowrap}
 tbody tr:nth-child(even){background:rgba(233,216,196,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) tbody tr:nth-child(even){background:rgba(255,255,255,.045)}}
+:root[data-theme="dark"] tbody tr:nth-child(even){background:rgba(255,255,255,.045)}
 .rh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.rh .sp{flex:1}
 .rb{flex-wrap:nowrap;gap:4px;overflow-x:auto}
 .rb button.s{flex:1 0 auto;padding:5px 6px;font-size:10.5px;white-space:nowrap}
@@ -56,21 +58,36 @@ tbody tr:nth-child(even){background:rgba(233,216,196,.35)}
 .ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
 .note{font-size:11px;color:var(--mu)}
 .tot td{font-weight:700;background:var(--th)}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.dc{background:var(--tile);border-radius:10px;padding:8px 10px;min-width:0}
+.dc span{display:block;font-size:11px;color:var(--mu)}
+.dc b{display:block;font-size:14px;margin-top:2px;overflow-wrap:anywhere}
+.dc .note{margin-top:1px}
+.dc.w2{grid-column:1/-1}
+.dc.hl{background:var(--btn);color:var(--btnx)}
+.dc.hl span{color:inherit;opacity:.92}
+.dc.hl b{font-size:17px}
+.fl{border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.fhd{display:flex;justify-content:space-between;padding:8px 12px;background:var(--th);font-size:12px;font-weight:700}
+.fr{padding:9px 12px;border-top:1px solid var(--bd)}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fb{font-weight:700}
+.fp{margin-top:3px}
 .rt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--ac)}
 .mt{margin:0;font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.3px}
 .rt .tag{font-size:11px;padding:3px 11px}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
-.cal .dh{font-size:10px;text-align:center;color:var(--mu);font-family:Poppins,Arial,sans-serif}
+.cal .dh{font-size:10px;text-align:center;color:var(--mu)}
 .cal .d{display:flex;flex-direction:column;align-items:center;text-align:center;min-height:78px;border:1px solid var(--bd);border-radius:8px;padding:2px;background:var(--bg);overflow:hidden}
 .cal .d.o{border-color:transparent;background:transparent}
 .cal .d.t{border:2px solid var(--ac);background:var(--th)}
 .cal .cs{flex:1;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;width:100%}
-.cal .n{display:block;margin-top:2px;font-size:11px;font-weight:700;font-family:Poppins,Arial,sans-serif}
+.cal .n{display:block;margin-top:2px;font-size:11px;font-weight:700}
 .chip{display:inline-block;margin:2px 1px 0;padding:0;background:none;line-height:1}
 .chip .em{font-style:normal;font-size:20px;line-height:1.1}
 .calbar{display:flex;gap:6px;align-items:center;margin-bottom:12px;flex-wrap:nowrap}
 #calMonth{flex:1.6;min-width:0}#calYear{flex:1;min-width:0}
-#calMonth,#calYear{font-size:15px;font-weight:700;font-family:Poppins,Arial,sans-serif;padding:9px 8px}
+#calMonth,#calYear{font-size:15px;font-weight:700;padding:9px 8px}
 #calPrev,#calNext{font-size:22px;line-height:1;padding:4px 12px}
 #calToday{margin-right:4px}
 .note .chip{display:inline-block;margin:0}
@@ -78,7 +95,7 @@ tbody tr:nth-child(even){background:rgba(233,216,196,.35)}
 .chip.pd{opacity:.4}
 .chip.od{outline:2px solid var(--bad);border-radius:6px}
 .dl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:8px 0;border-bottom:1px solid var(--bd)}.dl:last-child{border:0}
-.sum .hero{flex-basis:100%;background:var(--ban);color:var(--btnx);padding:14px 16px;font-size:13px;font-family:Poppins,Arial,sans-serif}
+.sum .hero{flex-basis:100%;background:var(--ban);color:var(--btnx);padding:14px 16px;font-size:13px}
 .sum .hero b{font-size:30px;line-height:1.2;margin-top:2px}
 #secTitle{font-size:30px;font-weight:700;line-height:1.1;letter-spacing:-.5px;margin:4px 4px 16px;padding-left:14px;border-left:7px solid var(--ac)}
 .info td{font-size:15px;padding:12px 10px;white-space:nowrap}
@@ -124,7 +141,7 @@ dialog img{max-width:100%;border-radius:8px}
     <div class="grid" id="fams"></div>
     <div class="row"><button id="famSave">Save names</button><button class="p" id="famCopy">Copy Summary</button><span class="note">Equal split: current charges ÷ 4.</span></div>
   </div>
-  <div class="card" id="sumBox" hidden><h2>Summary for your group chat</h2><textarea id="sumTxt" readonly rows="10" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:12px/1.4 Poppins,Arial,sans-serif"></textarea><p class="note" id="sumNote"></p></div>
+  <div class="card" id="sumBox" hidden><h2>Summary for your group chat</h2><textarea id="sumTxt" readonly rows="10" style="width:100%;padding:9px;border:1px solid var(--bd);border-radius:9px;background:var(--bg);color:var(--tx);font:12px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif"></textarea><p class="note" id="sumNote"></p></div>
   <div id="famLists"></div>
 </section>
 <section id="calView" hidden>
@@ -222,18 +239,17 @@ $('loginBtn').onclick=async()=>{
 function recordCard(b){
   const owing=families.filter(f=>famBal(b,f)>0.004);
   const st=owing.length===0?['Paid','ok']:(b.dueDate&&b.dueDate<today()?['Overdue','bad']:['Unpaid','warn']);
-  const line=x=>`<div class="note">${peso(x.amount)} · ${fd(x.datePaid)} <button class="s" data-dp="${b.id}|${x.i}">✕</button></div>`;
-  const rows=families.map(f=>{const p=pays(b,f),bal=famBal(b,f);
-    return `<tr><td><b>${esc(f)}</b></td><td>${peso(sumAmt(p))}${p.map(line).join('')}</td><td>${fd(lastDate(p))}</td><td><b class="${bal>0.004?'bad':'ok'}">${peso(bal)}</b></td></tr>`}).join('');
+  const line=x=>`<div class="note">Paid ${peso(x.amount)} · ${fd(x.datePaid)} <button class="s" data-dp="${b.id}|${x.i}">✕</button></div>`;
+  const rows=bf(b).map(f=>{const p=pays(b,f),bal=famBal(b,f);
+    return `<div class="fr"><div class="fh"><b>${esc(f)}</b><span class="fb ${bal>0.004?'bad':'ok'}">${peso(bal)}</span></div><div class="fp">${p.length?p.map(line).join(''):'<span class="note">No payment yet</span>'}</div></div>`}).join('');
   const rcpt=b.receiptImg||((b.payments||[]).find(x=>x.receipt)||{}).receipt;
   const dv=(b.type!=='WiFi'&&Number(b.prevBill)>0)?(Number(b.total)||0)-Number(b.prevBill):null;
   const pdiff=dv===null?'':`<div class="note">${dv>=0?'+':'−'}${peso(Math.abs(dv))} vs previous</div>`;
   const oth=(b.payments||[]).map((x,i)=>({...x,i})).filter(x=>!families.includes(x.name));
-  const othRow=oth.length?`<tr><td><b>Other</b></td><td>${oth.map(x=>`<div class="note">${esc(x.name)} · ${peso(x.amount)} · ${fd(x.datePaid)} <button class="s" data-dp="${b.id}|${x.i}">✕</button></div>`).join('')}</td><td></td><td></td></tr>`:'';
+  const othRow=oth.length?`<div class="fr"><div class="fh"><b>Other</b></div><div class="fp">${oth.map(x=>`<div class="note">${esc(x.name)} · ${peso(x.amount)} · ${fd(x.datePaid)} <button class="s" data-dp="${b.id}|${x.i}">✕</button></div>`).join('')}</div></div>`:'';
   return `<div class="card"><div class="rt"><h2 class="mt">${esc(mlabel(b))}</h2><span class="tag ${st[1]}">${st[0]}</span></div><div class="rh rb">${b.billImg?`<button class="s" data-r="${esc(b.billImg)}">View Bill</button>`:''}<button class="s" data-bi="${b.id}">${b.billImg?'Change Photo':'+ Bill Photo'}</button><button class="s p" data-ap="${b.id}">+ Payment</button><button class="s" data-ed="${b.id}">Edit</button><button class="s" data-del="${b.id}">Delete</button></div>
-  <div class="wrap"><table class="info"><thead><tr><th>Billing Month</th><th>Bill Date</th><th>Billing Period</th><th>Current Charges</th>${b.type!=='WiFi'?'<th>Previous Bill</th>':''}<th>Previous Balance</th><th>Due Date</th><th>Family Share</th></tr></thead>
-  <tbody><tr><td>${esc(mlabel(b))}</td><td>${fd(b.billingDate)}</td><td>${fd(b.periodFrom)} – ${fd(b.periodTo)}</td><td>${peso(b.total)}</td>${b.type!=='WiFi'?`<td>${peso(b.prevBill)}${pdiff}</td>`:''}<td>${peso(b.prevBal)}</td><td>${fd(b.dueDate)}</td><td><b>${peso(share(b))}</b>${fee(b)?`<div class="note">${peso(base(b))} + ${peso(fee(b))} fee</div>`:''}</td></tr></tbody></table></div>
-  <div class="wrap"><table><thead><tr><th>Family</th><th>Amount Paid</th><th>Date Paid</th><th>Remaining Balance</th></tr></thead><tbody>${rows}${othRow}</tbody></table></div><div class="rc"><b>Receipt (whole bill)</b><div class="thumbs">${rcpt?`<figure><img src="${esc(rcpt)}" data-r="${esc(rcpt)}" alt="Receipt"></figure>`:'<span class="note">No receipt yet.</span>'}</div><div class="row" style="margin-top:6px"><button class="s p" data-ri="${b.id}">${rcpt?'Change Receipt':'+ Receipt'}</button></div></div></div>`;
+  <div class="dg"><div class="dc"><span>Bill Date</span><b>${fd(b.billingDate)}</b></div><div class="dc"><span>Due Date</span><b>${fd(b.dueDate)}</b></div><div class="dc w2"><span>Billing Period</span><b>${fd(b.periodFrom)} – ${fd(b.periodTo)}</b></div><div class="dc"><span>Current Charges</span><b>${peso(b.total)}</b></div>${b.type!=='WiFi'?`<div class="dc"><span>Previous Bill</span><b>${peso(b.prevBill)}</b>${pdiff}</div>`:''}<div class="dc"><span>Previous Balance</span><b>${peso(b.prevBal)}</b></div><div class="dc hl${b.type==='WiFi'?' w2':''}"><span>Family Share</span><b>${peso(share(b))}</b></div></div>
+  <div class="fl"><div class="fhd"><span>Family</span><span>Remaining Balance</span></div>${rows}${othRow}</div><div class="rc"><b>Receipt (whole bill)</b><div class="thumbs">${rcpt?`<figure><img src="${esc(rcpt)}" data-r="${esc(rcpt)}" alt="Receipt"></figure>`:'<span class="note">No receipt yet.</span>'}</div><div class="row" style="margin-top:6px"><button class="s p" data-ri="${b.id}">${rcpt?'Change Receipt':'+ Receipt'}</button></div></div></div>`;
 }
 
 function famList(f){
@@ -370,7 +386,7 @@ $('famSave').onclick=async()=>{
 };
 
 $('famCopy').onclick=async()=>{
-  const latest=TYPES.map(t=>bills.filter(x=>x.type===t).sort(byNew)[0]).filter(Boolean);
+  const latest=TYPES.map(t=>bills.filter(x=>x.type===t).sort(byNew)[0]).filter(x=>x&&!isPaid(x));
   const L=[];
   latest.forEach(x=>{
     if(L.length)L.push('');
@@ -383,7 +399,7 @@ $('famCopy').onclick=async()=>{
     L.push('Due Date: '+fd(x.dueDate));
     L.push('Family Share: '+peso(share(x)));
   });
-  if(!L.length)L.push('No bills yet.');
+  if(!L.length)L.push('No unpaid bills right now.');
   const txt=L.join('\n');
   $('sumTxt').value=txt;$('sumBox').hidden=false;
   try{await navigator.clipboard.writeText(txt);$('sumNote').textContent='Copied! Paste it in your group chat.'}catch(e){$('sumNote').textContent='Tap the text, select all, then copy.'}
