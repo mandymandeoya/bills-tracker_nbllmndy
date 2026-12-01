@@ -73,6 +73,9 @@ tbody tr:nth-child(even){background:rgba(233,216,196,.35)}
 .fh{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .fb{font-weight:700}
 .fp{margin-top:3px}
+.sync{border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;background:var(--tile);color:var(--tx)}
+.sync.fail{color:var(--bad);border:1px solid var(--bad);font-weight:700}
+.sync .s{margin-left:6px}
 .rt{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:2px solid var(--ac)}
 .mt{margin:0;font-size:22px;font-weight:700;line-height:1.15;letter-spacing:-.3px}
 .rt .tag{font-size:11px;padding:3px 11px}
@@ -111,6 +114,7 @@ dialog img{max-width:100%;border-radius:8px}
 <h1>Bills Tracker <button id="loginBtn" class="s">Owner login</button><button id="theme" class="s" aria-label="Toggle light or dark mode">🌙</button></h1>
 <p class="sub">Electricity, water, and WiFi bills shared by 4 families.</p>
 </header>
+<div id="syncBar" class="sync" hidden></div>
 <h2 id="secTitle"></h2>
 <div class="nav" id="nav"></div>
 
@@ -206,26 +210,71 @@ async function api(payload){
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...payload,key:KEY})});
   const j=await r.json();if(!j.ok)throw new Error(j.error||'Request failed');return j;
 }
+const PQ=LS+'_pending';
+let pending=[];try{pending=JSON.parse(localStorage.getItem(PQ)||'[]')}catch(e){}
+function savePending(){try{localStorage.setItem(PQ,JSON.stringify(pending))}catch(e){}}
+let flushing=false,retryT=null;
+function setSync(state,n){
+  const el=$('syncBar');
+  if(state==='ok'){el.hidden=true;return}
+  el.hidden=false;el.className='sync '+state;
+  el.innerHTML=state==='saving'?'Saving to Google Sheets…':'Not saved to Google Sheets yet ('+n+' change'+(n===1?'':'s')+'). It will retry automatically. <button id="retryBtn" class="s">Retry now</button>';
+}
+async function flush(){
+  if(flushing||!owner||!pending.length)return;
+  flushing=true;clearTimeout(retryT);
+  try{
+    while(pending.length){
+      setSync('saving',pending.length);
+      const op=pending[0];
+      await api(op.type==='save'?{action:'save',bill:op.bill}:op.type==='families'?{action:'families',names:op.names}:{action:'delete',id:op.id});
+      pending.shift();savePending();
+    }
+    setSync('ok');
+  }catch(e){
+    if(String(e.message).indexOf('Wrong passcode')>=0){flushing=false;owner=false;KEY='';try{localStorage.removeItem(LS+'_key')}catch(x){}setSync('ok');applyMode();alert('Your owner passcode is no longer valid. Please log in again. Unsaved changes are kept on this device.');return}
+    setSync('fail',pending.length);
+    retryT=setTimeout(flush,15000);
+  }
+  flushing=false;
+}
 async function load(){
-  try{const r=await fetch(API+'?action=list');const j=await r.json();
-    if(j.ok){bills=j.bills||[];if(j.families&&j.families.length)families=j.families;lsSave();try{localStorage.setItem(LS+'_fam',JSON.stringify(families))}catch(e){}$('store').textContent='Synced with Google Sheets.'}}
-  catch(e){lsLoad();$('store').textContent='Offline: showing the last saved copy.'}
+  try{
+    if(owner&&pending.length)await flush();
+    const r=await fetch(API+'?action=list');const j=await r.json();
+    if(j.ok){
+      let list=j.bills||[];
+      if(owner)pending.forEach(op=>{
+        if(op.type==='save'){const i=list.findIndex(x=>x.id===op.bill.id);if(i>=0)list[i]=op.bill;else list.push(op.bill)}
+        else list=list.filter(x=>x.id!==op.id);
+      });
+      bills=list;
+      if(j.families&&j.families.length&&!(owner&&pending.some(op=>op.type==='families')))families=j.families;
+      lsSave();try{localStorage.setItem(LS+'_fam',JSON.stringify(families))}catch(e){}
+      $('store').textContent='Synced with Google Sheets.';
+    }
+  }catch(e){lsLoad();$('store').textContent='Offline: showing the last saved copy.'}
   renderFam();render();
 }
 async function persist(b){
   if(!owner){alert('View only. Log in as owner to make changes.');return}
   const i=bills.findIndex(x=>x.id===b.id);if(i>=0)bills[i]=b;else bills.push(b);lsSave();render();
-  try{await api({action:'save',bill:b})}catch(e){$('msg').textContent='Could not save to Google Sheets: '+e.message}
+  pending.push({type:'save',bill:JSON.parse(JSON.stringify(b))});savePending();flush();
 }
 async function removeBill(id){
   if(!owner)return;
   bills=bills.filter(b=>b.id!==id);lsSave();render();
-  try{await api({action:'delete',id})}catch(e){alert('Could not delete: '+e.message)}
+  pending.push({type:'delete',id});savePending();flush();
 }
+$('syncBar').onclick=e=>{if(e.target.id==='retryBtn')flush()};
+window.addEventListener('online',()=>flush());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()});
+window.addEventListener('beforeunload',e=>{if(pending.length){e.preventDefault();e.returnValue=''}});
 function applyMode(){
   document.body.classList.toggle('viewer',!owner);
   $('loginBtn').textContent=owner?'Log out':'Owner login';
   renderFam();render();
+  if(owner&&pending.length)flush();
 }
 $('loginBtn').onclick=async()=>{
   if(owner){owner=false;KEY='';try{localStorage.removeItem(LS+'_key')}catch(e){}applyMode();return}
@@ -240,7 +289,7 @@ function recordCard(b){
   const owing=families.filter(f=>famBal(b,f)>0.004);
   const st=owing.length===0?['Paid','ok']:(b.dueDate&&b.dueDate<today()?['Overdue','bad']:['Unpaid','warn']);
   const line=x=>`<div class="note">Paid ${peso(x.amount)} · ${fd(x.datePaid)} <button class="s" data-dp="${b.id}|${x.i}">✕</button></div>`;
-  const rows=bf(b).map(f=>{const p=pays(b,f),bal=famBal(b,f);
+  const rows=families.map(f=>{const p=pays(b,f),bal=famBal(b,f);
     return `<div class="fr"><div class="fh"><b>${esc(f)}</b><span class="fb ${bal>0.004?'bad':'ok'}">${peso(bal)}</span></div><div class="fp">${p.length?p.map(line).join(''):'<span class="note">No payment yet</span>'}</div></div>`}).join('');
   const rcpt=b.receiptImg||((b.payments||[]).find(x=>x.receipt)||{}).receipt;
   const dv=(b.type!=='WiFi'&&Number(b.prevBill)>0)?(Number(b.total)||0)-Number(b.prevBill):null;
@@ -267,6 +316,7 @@ function famList(f){
 
 function render(){
   if(editId){const eb=bills.find(x=>x.id===editId);if(!eb||eb.type!==tab)resetForm()}
+  if(lastTab!==tab&&TYPES.includes(tab)){lastTab=tab;if(!editId){DF.forEach(i=>$(i).value='');$('bimg').value='';$('mo').value=today().slice(0,7);restoreDraft()}}
   $('nav').innerHTML=TYPES.concat(['Mga Pamilya','Calendar']).map(t=>`<button class="${t===tab?'on':''}" data-t="${t}">${TL[t]}</button>`).join('');
   $('pn').innerHTML=families.map(n=>`<option>${esc(n)}</option>`).join('');
   const isType=TYPES.includes(tab);
@@ -336,7 +386,12 @@ $('payCancel').onclick=()=>$('payDlg').close();
 let billFor=null,kind='bill';
 $('bfile').onchange=async()=>{const f=$('bfile').files[0];const b=bills.find(x=>x.id===billFor);if(!f||!b)return;try{const u=await saveImage(f);await persist(kind==='receipt'?{...b,receiptImg:u}:{...b,billImg:u})}catch(e){alert('Could not upload: '+(e.message||e.code))}};
 
-let editId=null;
+let editId=null,lastTab=null;
+const DKEY=LS+'_draft',DF=['mo','bd','pf','pt','dd','tot','pb','pbill'];
+function saveDraft(){if(editId)return;try{const d=JSON.parse(localStorage.getItem(DKEY)||'{}');d[tab]={};DF.forEach(k=>d[tab][k]=$(k).value);localStorage.setItem(DKEY,JSON.stringify(d))}catch(e){}}
+function restoreDraft(){if(editId)return;try{const d=(JSON.parse(localStorage.getItem(DKEY)||'{}'))[tab];if(!d)return;DF.forEach(k=>{if(d[k]!==undefined)$(k).value=d[k]})}catch(e){}}
+function clearDraft(){try{const d=JSON.parse(localStorage.getItem(DKEY)||'{}');delete d[tab];localStorage.setItem(DKEY,JSON.stringify(d))}catch(e){}}
+$('formCard').addEventListener('input',saveDraft);
 function resetForm(){
   editId=null;
   ['bd','pf','pt','dd','tot','pb','pbill','bimg'].forEach(i=>$(i).value='');
@@ -360,10 +415,11 @@ $('addBill').onclick=async()=>{
   const b={id:old?old.id:String(Date.now()),type:old?old.type:tab,month:$('mo').value,billingDate:$('bd').value,periodFrom:$('pf').value,periodTo:$('pt').value,dueDate:$('dd').value,total,prevBal:parseFloat($('pb').value)||0,prevBill:parseFloat($('pbill').value)||0,payments:old?(old.payments||[]):[]};
   if(old){if(old.billImg)b.billImg=old.billImg;if(old.receiptImg)b.receiptImg=old.receiptImg}
   $('msg').textContent='';
-  const bf=$('bimg').files[0];
-  if(bf){try{$('msg').textContent='Uploading photo…';b.billImg=await saveImage(bf)}catch(e){$('msg').textContent='Could not upload photo: '+(e.message||e.code);return}}
+  const bfile=$('bimg').files[0];
+  if(bfile){try{$('msg').textContent='Uploading photo…';b.billImg=await saveImage(bfile)}catch(e){$('msg').textContent='Could not upload photo: '+(e.message||e.code);return}}
   await persist(b);
   const wasEdit=!!old;
+  if(!wasEdit)clearDraft();
   resetForm();
   if(!$('msg').textContent||$('msg').textContent==='Uploading photo…')$('msg').textContent=wasEdit?'Updated!':'Saved! Tap “+ Payment” on a record to add a payment.';
   render();
@@ -380,7 +436,7 @@ $('paySave').onclick=async()=>{
 
 $('famSave').onclick=async()=>{
   families=[...document.querySelectorAll('#fams input')].map((x,i)=>x.value.trim()||('Family '+(i+1)));
-  if(owner){try{await api({action:'families',names:families})}catch(e){}}
+  if(owner){pending=pending.filter(op=>op.type!=='families');pending.push({type:'families',names:[...families]});savePending();flush()}
   try{localStorage.setItem(LS+'_fam',JSON.stringify(families))}catch(e){}
   render();
 };
@@ -428,7 +484,7 @@ document.addEventListener('touchend',e=>{
 
 (async function init(){
   lsLoad();
-  if(KEY){try{await api({action:'check'});owner=true}catch(e){KEY='';try{localStorage.removeItem(LS+'_key')}catch(x){}}}
+  if(KEY){try{await api({action:'check'});owner=true}catch(e){if(String(e.message).indexOf('Wrong passcode')>=0){KEY='';try{localStorage.removeItem(LS+'_key')}catch(x){}}else owner=true}}
   applyMode();
   await load();
   setInterval(()=>{if(!document.hidden&&!owner)load()},30000);
